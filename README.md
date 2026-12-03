@@ -26,7 +26,7 @@ In order of priority:
 | 3 | **Sort by column:** name, current job, home world, current world, status, group. | Clickable column headers added to the vanilla window. |
 | 4 | **Refresh the people you play with first.** | A local "played together" score from party time and tells, used to pick who gets checked first. |
 | 5 | **Real groups,** with a name, colour and icon, and more than the vanilla 7 markers. | Stored locally, managed from the right-click menu. |
-| 6 | **Search every friend by job and level,** e.g. `WAR 80+`. | Levels Pearlbook has seen (party, nearby), and optionally the friend's public Lodestone page. |
+| 6 | **Search every friend by job and level,** e.g. `WAR 80+`. | Levels Pearlbook has seen while you play (party, nearby). For a single friend you pick, it can read their public Lodestone page. |
 
 Pearlbook keeps the vanilla window, so keyboard and controller navigation, the right-click menu and the HUD layout
 keep working. Keyboard comes first; full controller support follows later.
@@ -39,7 +39,8 @@ keep working. Keyboard comes first; full controller support follows later.
 - **The cache can be out of date for a moment.** A cached friend shows their last known status, marked as not yet
   confirmed, until the game's refresh reaches them.
 - **The server's friend list has no job levels.** It gives each friend's current job only. Levels for every job come
-  from what Pearlbook sees while you play, or from Lodestone if you turn that on.
+  from what Pearlbook sees while you play. Lodestone is only read for one friend at a time, when you ask, and only
+  if the game can't tell us. Pearlbook never reads Lodestone for the whole list.
 - **The 200-friend cap and the missing "last online" time are server limits.** Pearlbook can't change those, but it
   records when *it* last saw each friend online.
 
@@ -53,8 +54,8 @@ keep working. Keyboard comes first; full controller support follows later.
 ## Your data
 
 Everything Pearlbook stores (the cache, groups, levels seen, "played together" scores) stays in your Dalamud plugin
-config folder, per character. Nothing is uploaded. Lodestone lookups, if you turn them on, only read public
-character pages.
+config folder, per character. Nothing is uploaded. A Lodestone lookup only happens when you ask for one friend,
+and only reads that friend's public character page.
 
 ## Building
 
@@ -67,4 +68,4 @@ dotnet test Pearlbook.Tests -c Release
 
 ## License
 
-To be decided.
+[MIT](LICENSE): you're free to build on Pearlbook, as long as you keep the copyright and license notice.

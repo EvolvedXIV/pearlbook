@@ -61,6 +61,14 @@ single-friend status check the vanilla client already has, but we don't yet know
 back, or how often the server accepts it **(to verify)**. If Phase 0 confirms it, it's how capabilities 2 and 4 get
 fast. If not, status comes from the full refresh plus the passive signals below.
 
+**Can we ask for a chosen batch of 10?** Not as far as ClientStructs shows. The only bulk request is the full list
+itself (`InfoProxyFriendList.RequestData()`, no arguments): the server sends its pages in its own order, the order
+friends were added, and the client can't pick who goes in a page. The only request that names friends is
+`RequestFriendInfo`, one friend per call. Building our own request with 10 chosen friends would mean sending a packet
+the game never sends, which we've ruled out. So the smart order (capability 4) is a short queue of single
+`RequestFriendInfo` calls for the top friends, one after another: the agent keeps a single `StatusRequestContentId`,
+which suggests the game handles one such request at a time **(to verify)**.
+
 **Passive signals (no requests at all):** a friend in your party (`GroupManager`), near you (`IObjectTable`,
 `Character.IsFriend`), sending or receiving a tell (`IChatGui`), or in a member list you open (FC, linkshell). Each of
 these proves "online now" the moment we see it.
@@ -72,9 +80,12 @@ The server's friend list has no levels, and only the current job. Two sources:
 1. **What Pearlbook sees while you play.** Party members carry job and level (`GroupManager`, as Party Icons Evolved
    reads it). Nearby players show their current job and level (`IObjectTable`). Every sighting is stored per friend
    per job, with the date. This only knows jobs you've seen them on.
-2. **Lodestone (optional, off by default).** A character's public Lodestone page lists every job's level. Pearlbook
-   would find the character by name and world, read the page over HTTPS, and cache it for days. Lodestone updates
-   with some delay, and some players may hide their profile **(to verify)**. This needs your OK before we build it.
+2. **Lodestone, one friend at a time, as a last resort.** A character's public Lodestone page lists every job's
+   level. Pearlbook reads it only when you ask about one specific friend (a "Look up levels" entry in the right-click
+   menu, or from a search result where that friend's level for the job is unknown), and only when the game itself
+   can't give the answer. Never for the whole list, never in the background, never on a schedule. A lookup is one
+   search for the character plus one page read, and the result is cached for days, so asking again reuses it.
+   Lodestone updates with some delay, and some players may hide their profile **(to verify)**.
 
 ## 2. Approach
 
@@ -124,8 +135,9 @@ Output: a findings note in `docs/`, the choice between display options A and B, 
 ### Phase 2: Faster online status (capability 2)
 
 - Passive signals mark friends online at once.
-- If Phase 0 confirmed `RequestFriendInfo`: check friends one at a time in priority order, paced no faster than the
-  vanilla client does (pace set from Phase 0 measurements).
+- If Phase 0 confirmed `RequestFriendInfo`: check at most the top 10 friends per open, one at a time in priority
+  order, each waiting for the previous answer, paced no faster than the vanilla client (pace set from Phase 0
+  measurements). A friend checked in the last few minutes, or already confirmed by a passive signal, is skipped.
 - "Last checked" and "last seen online" per friend.
 
 ### Phase 3: Table sorting (capability 3)
@@ -150,7 +162,8 @@ Output: a findings note in `docs/`, the choice between display options A and B, 
 ### Phase 6: Job and level search (capability 6)
 
 - Query syntax: `WAR 80+`, `warrior >= 80`, `healer 100 online`, combining job, level, status, group and world.
-- Data from sightings first; Lodestone only if you turn it on (needs your decision).
+- Data from sightings. Friends whose level for the searched job is unknown are listed separately, each with a
+  Lodestone lookup you start yourself, one friend at a time.
 - Results shown as a filter on the list.
 
 ### Later: controller support
@@ -164,7 +177,7 @@ Cursor and D-pad navigation for the new headers, tabs and search, following the 
 | Game patches move agent ids, array layouts or offsets. | Keep to Dalamud services where possible; check after each patch (`reference/game-updates.md` in the skill); fail safe by leaving the vanilla window untouched when something doesn't match. |
 | An action hits the wrong friend because display and game order differ. | Option A, or resolve every action by `ContentId`; no actions on unconfirmed rows; unit tests for the mapping. |
 | `RequestFriendInfo` isn't a status check, or the server limits it. | Phase 2 falls back to the full refresh plus passive signals. |
-| Lodestone changes its pages or limits requests. | Optional, off by default, cached for days, gentle pacing; sightings still work without it. |
+| Lodestone changes its pages or limits requests. | Only one friend at a time, on your request, cached for days; search still works from sightings without it. |
 | Native controls on a vanilla window are fiddly. | Build them one at a time, behind settings; commands as a fallback for every control. |
 
 ## 5. Repository layout and release
@@ -175,7 +188,9 @@ Cursor and D-pad navigation for the new headers, tabs and search, following the 
 - Releases go on this repository; the entry in `EvolvedXIV/releases/repo.json` is updated by Claude directly (no
   `RELEASES_TOKEN`).
 
-## 6. Decisions needed
+## 6. Decisions
 
-1. **Lodestone lookups for job levels** (Phase 6): allow as an opt-in setting, or sightings only?
-2. **License** for the repository.
+- **Lodestone (2026-12-03):** allowed only for one friend at a time, on request, and only when the game can't give
+  the answer. Never to refresh the whole list or many friends.
+- **Network use:** keep it light. No extra bulk requests; single-friend checks capped per open.
+- **License (2026-12-03):** MIT: anyone can build on it, as long as they keep the copyright and license notice.
