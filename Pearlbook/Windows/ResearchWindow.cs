@@ -63,13 +63,15 @@ internal sealed class ResearchWindow : Window
         ImGui.TextWrapped("This research build changes nothing in the game. It records how the vanilla Friend List " +
                           "loads, so Pearlbook can be built on what the game really does.");
 
-        Section("What to do");
-        ImGui.TextWrapped("1. Keep this window open. Open the Friend List with your keybind, wait until it has " +
-                          "loaded, close it. Do this 3 times, a few seconds apart.");
-        ImGui.TextWrapped("2. Change zone (or teleport), then open the Friend List once more.");
-        ImGui.TextWrapped("3. Open it from the Social menu once, and change its sort order once.");
-        ImGui.TextWrapped("4. Right-click a friend in the Friend List, then close the menu without picking anything.");
-        ImGui.TextWrapped("5. In the Friends tab, select a friend and press the status button once (optional).");
+        Section("What to do (round 2)");
+        ImGui.TextWrapped("1. Keep this window open. Open the Friend List and wait until it has loaded.");
+        ImGui.TextWrapped("2. Click a friend once, then hover over another friend for a few seconds.");
+        ImGui.TextWrapped("3. Right-click a friend, then close the menu without picking anything. Do this for an " +
+                          "online friend and for an offline one.");
+        ImGui.TextWrapped("4. In the Friends tab, select an online friend and press the status button. After 10 " +
+                          "seconds, do the same for an offline friend.");
+        ImGui.TextWrapped("5. Close the Friend List and leave the game running for 10 minutes or more, so friends " +
+                          "log in and out while it's closed. Don't open it during that time.");
         ImGui.TextWrapped("6. Press \"Copy report\" and paste it into the project thread.");
 
         Section("Now");
@@ -147,7 +149,7 @@ internal sealed class ResearchWindow : Window
                                       ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.Resizable;
         using var table = ImRaii.Table("##friends", 9, flags, new Vector2(0, -1));
         if (!table) return;
-        foreach (var h in new[] { "Label", "Name", "Home", "Current", "Job", "Status", "Location", "Group", "Time stamp" })
+        foreach (var h in new[] { "Label", "Name", "Home", "Current", "Job", "Status", "Location", "Group", "Slot time stamp" })
             ImGui.TableSetupColumn(h);
         ImGui.TableSetupScrollFreeze(0, 1);
         ImGui.TableHeadersRow();

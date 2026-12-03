@@ -100,8 +100,9 @@ other jobs. Every refresh is therefore a sighting of one job. Sources for the re
    own order (option A below), or every action resolves the friend by `ContentId`, and a row the server hasn't
    confirmed yet doesn't offer actions.
 4. **Display technique, decided in Phase 0:**
-   - **A.** Re-order the game's own index (`IndexData` / `ApplyFilters`) so the game's rows and actions stay consistent.
-     Preferred if it works.
+   - **A.** Re-order the proxy's entries (`CharData`) in place after the last page, the way the game itself applies
+     its sort, so the window's rows and the game's actions stay aligned. Preferred. (Round 1 showed the rows follow
+     `CharData`, not `IndexData`.)
    - **B.** Write the row arrays (`FriendListNumberArray` / `FriendListStringArray`) ourselves from the cache, and map
      clicks back by `ContentId`.
 5. **Extra controls on the vanilla window.** Column headers, group tabs and a search field as native nodes built with
@@ -115,8 +116,8 @@ Each phase ends with a release on the testing channel and a short list of what t
 
 ### Phase 0: Research build
 
-A research build (0.0.x) with a debug window (`/pearlbook`) and no behaviour changes. It is published as a normal
-release, because the testing channel needs an existing stable entry in `repo.json`. It answers:
+A research build (0.0.x) with a debug window (`/pearlbook`) and no behaviour changes, published as a testing-only
+entry in `repo.json`. Results so far: [PHASE0-FINDINGS.md](PHASE0-FINDINGS.md). It answers:
 
 - Page size and time per page; total time to the last page with your real list.
 - Whether `InfoProxyFriendList` keeps its entries after the window closes, and after a zone change.

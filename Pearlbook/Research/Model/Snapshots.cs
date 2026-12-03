@@ -59,7 +59,22 @@ internal sealed record RowCapture(
     int SortGroup,
     int FilterGroup,
     int AgentSelectedIndex,
-    int ListSelectedIndex);
+    int ListSelectedIndex,
+    IReadOnlyList<string> NameBuffers);
+
+internal static class FriendNames
+{
+    /// <summary>
+    /// A name as the proxy stores it. The window's rows and the proxy's name buffers put the friend's group mark
+    /// (★ ● ▲ ♦ ♥ ♠ ♣) in front of the name; character names always start with a letter.
+    /// </summary>
+    public static string Clean(string name)
+    {
+        var i = 0;
+        while (i < name.Length && !char.IsLetter(name[i])) i++;
+        return name[i..].Trim();
+    }
+}
 
 /// <summary>Stable short labels for friends (F001, F002, ...) so reports can be shared without names.</summary>
 internal sealed class Labels
@@ -82,15 +97,13 @@ internal sealed class Labels
     public void Remember(ulong contentId, string name)
     {
         For(contentId);
+        name = FriendNames.Clean(name);
         if (name.Length > 0) contentIdByName[name] = contentId;
     }
 
     /// <summary>The label for a name shown in the window, or "?" when no proxy entry had that name.</summary>
     public string ForName(string name) =>
-        contentIdByName.TryGetValue(name, out var id) ? For(id) : "?";
-
-    public ulong? ContentIdForName(string name) =>
-        contentIdByName.TryGetValue(name, out var id) ? id : null;
+        contentIdByName.TryGetValue(FriendNames.Clean(name), out var id) ? For(id) : "?";
 
     public IEnumerable<KeyValuePair<ulong, string>> All => byContentId;
 }
