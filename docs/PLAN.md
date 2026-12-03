@@ -34,12 +34,12 @@ lifecycle Party Icons Evolved already uses on nameplates.
 | `NameString`, `HomeWorld` | Name and home world. |
 | `State` | Online status flags (`Online`, `AnotherWorld`, party flags, pending approval). |
 | `CurrentWorld`, `Location` | Where they are now (world, territory). |
-| `Job` | **Current** job only. No level. |
+| `Job` | **Current** job only. Its level is not here but in the window's rows (below). |
 | `GrandCompany`, `ClientLanguage`, `Languages` | As shown in the vanilla list. |
 | `Group` | Vanilla group marker (`Star`, `Circle`, ... `Club`), 7 in total. |
 
 The window itself draws from `FriendListNumberArray` / `FriendListStringArray` (per row: status, job and GC icons,
-name, FC name, status text). `InfoProxyCommonList` also has `IndexData`, `FilterGroup`, `SortGroup` and
+**level of the current job**, name, activity, FC name, status text). `InfoProxyCommonList` also has `IndexData`, `FilterGroup`, `SortGroup` and
 `ApplyFilters()`, which look like the game's own display order and filter **(to verify)**.
 
 ### Why the list arrives 10 at a time
@@ -75,9 +75,10 @@ these proves "online now" the moment we see it.
 
 ### Where job levels come from (search)
 
-The server's friend list has no levels, and only the current job. Two sources:
+The friend list gives each friend's current job and that job's level (the window's rows), but nothing about their
+other jobs. Every refresh is therefore a sighting of one job. Sources for the rest:
 
-1. **What Pearlbook sees while you play.** Party members carry job and level (`GroupManager`, as Party Icons Evolved
+1. **What Pearlbook sees while you play.** The friend list itself (current job and level). Party members carry job and level (`GroupManager`, as Party Icons Evolved
    reads it). Nearby players show their current job and level (`IObjectTable`). Every sighting is stored per friend
    per job, with the date. This only knows jobs you've seen them on.
 2. **Lodestone, one friend at a time, as a last resort.** A character's public Lodestone page lists every job's
@@ -114,13 +115,21 @@ Each phase ends with a release on the testing channel and a short list of what t
 
 ### Phase 0: Research build
 
-A testing build with a debug window and no behaviour changes. It answers:
+A research build (0.0.x) with a debug window (`/pearlbook`) and no behaviour changes. It is published as a normal
+release, because the testing channel needs an existing stable entry in `repo.json`. It answers:
 
 - Page size and time per page; total time to the last page with your real list.
 - Whether `InfoProxyFriendList` keeps its entries after the window closes, and after a zone change.
 - When the vanilla client sends `RequestFriendInfo`, what it fills in, and whether repeated calls are answered.
 - How rows map to entries: `IndexData`, the row arrays, and which index the right-click menu uses.
 - Whether vanilla sorting is done on the client after the last page.
+- What the proxy's `TimeStamps` and name buffers hold (possibly the date a friend was added, or group names).
+
+How: the recorder polls the proxy every frame (entry count, request ids, sort and filter) and every friend's fields
+every 50 ms, listens to the agent and addon lifecycle and the right-click menu, and captures the window's rows next
+to the proxy's entries and index 3 seconds after the last page. The only request it can send is one
+`RequestFriendInfo`, when the player presses its button, at most once per 10 seconds. "Copy report" puts a Markdown
+report on the clipboard, with friends shown as F001, F002, ... unless names are turned on.
 
 Output: a findings note in `docs/`, the choice between display options A and B, and verified API notes added to the
 `dalamud-plugin` skill.

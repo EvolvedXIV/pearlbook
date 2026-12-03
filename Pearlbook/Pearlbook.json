@@ -1,0 +1,10 @@
+{
+  "Author": "EvolvedXIV",
+  "Name": "Pearlbook",
+  "Punchline": "A faster friend list, with extra capabilities. Research build.",
+  "Description": "Research build (Phase 0). It changes nothing in the game yet: it records how the vanilla Friend List loads, so the real features can be built on what the game actually does.\n\nOpen it with /pearlbook, then open your Friend List as usual.",
+  "InternalName": "Pearlbook",
+  "RepoUrl": "https://github.com/EvolvedXIV/pearlbook",
+  "ApplicableVersion": "any",
+  "Tags": ["UI", "Social", "Friends"]
+}

@@ -1,0 +1,39 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download Dalamud
+        run: |
+          mkdir -p "$HOME/.xlcore/dalamud/Hooks/dev"
+          curl -sSfL -o "$RUNNER_TEMP/dalamud.zip" https://goatcorp.github.io/dalamud-distrib/latest.zip
+          unzip -q -o "$RUNNER_TEMP/dalamud.zip" -d "$HOME/.xlcore/dalamud/Hooks/dev"
+
+      - name: Build
+        run: dotnet build Pearlbook.sln -c Release
+
+      - name: Test
+        run: dotnet test Pearlbook.Tests -c Release
+
+      # The testing tools (#if TESTING) must keep compiling too. Built last, so the stable zip is uploaded below.
+      - name: Build the testing flavour
+        run: |
+          dotnet build Pearlbook.sln -c Release -p:TestingBuild=true
+          dotnet build Pearlbook.sln -c Release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pearlbook
+          path: Pearlbook/bin/x64/Release/Pearlbook/latest.zip
+          if-no-files-found: error
