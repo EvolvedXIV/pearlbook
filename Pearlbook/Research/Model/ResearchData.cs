@@ -18,7 +18,6 @@ internal sealed class ResearchData
     public List<ResearchEvent> Events { get; } = new();
     public List<RowCapture> Captures { get; } = new();
     public Dictionary<ulong, string> Names { get; } = new();
-    public List<string> GroupNames { get; set; } = new();
     public int DroppedEvents { get; private set; }
 
     public void Log(double atMs, EventKind kind, string text)
@@ -110,6 +109,8 @@ internal sealed class ResearchData
                           $"index entries {m.IndexCount}; rows matched by name {m.RowsMatchedByName}, " +
                           $"at the same proxy index {m.RowsAtSameProxyIndex}, matching index data {m.RowsMatchingIndexData}; " +
                           $"index data in proxy order: {(m.IndexDataInProxyOrder ? "yes" : "no")}; " +
+                          $"name buffers {m.NameBuffersFilled} filled, {m.NameBuffersAtProxySlot} at the proxy entry's slot, " +
+                          $"{m.NameBuffersAtRowSlot} at the row's slot; " +
                           $"sort {c.SortGroup}, filter {c.FilterGroup}, agent selected {c.AgentSelectedIndex}, " +
                           $"list selected {c.ListSelectedIndex}.");
             foreach (var mm in m.Mismatches) sb.AppendLine($"  - {mm}");
@@ -119,12 +120,6 @@ internal sealed class ResearchData
             var stamps = c.Friends.Where(f => f.TimeStamp is not null).Take(10).ToList();
             if (stamps.Count > 0)
                 sb.AppendLine($"  - time stamps: {string.Join(" ", stamps.Select(f => $"{Labels.For(f.ContentId)}={f.TimeStamp}({AsDate(f.TimeStamp!.Value)})"))}");
-        }
-
-        if (GroupNames.Count > 0)
-        {
-            sb.AppendLine();
-            sb.AppendLine($"Proxy name buffers: {string.Join(" | ", GroupNames.Select(n => n.Length == 0 ? "(empty)" : n))}");
         }
 
         if (includeNames && Names.Count > 0)

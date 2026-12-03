@@ -96,14 +96,14 @@ public class FriendDiffTests
 
 public class RowMappingTests
 {
-    private static RowCapture Capture(string[] proxy, string[] index, string[] rows)
+    private static RowCapture Capture(string[] proxy, string[] index, string[] rows, string[]? buffers = null)
     {
         var ids = proxy.Select((n, i) => (n, id: (ulong)(100 + i))).ToDictionary(p => p.n, p => p.id);
         return new RowCapture(0, "test",
             proxy.Select((n, i) => new FriendSnapshot(i, ids[n], n, 1, 1, 0, 19, 0, 0, null)).ToList(),
             index.Select((n, i) => new IndexSnapshot(i, ids[n], 1)).ToList(),
             rows.Select((n, i) => new RowSnapshot(i, n, 90, 0, 0, "", "")).ToList(),
-            0, -1, -1, -1);
+            0, -1, -1, -1, buffers ?? []);
     }
 
     [Fact]
@@ -123,6 +123,23 @@ public class RowMappingTests
         Assert.Equal(0, m.RowsAtSameProxyIndex);
         Assert.Equal(3, m.RowsMatchingIndexData);
         Assert.False(m.IndexDataInProxyOrder);
+    }
+
+    [Fact]
+    public void GroupMarksInRowNamesStillMatch()
+    {
+        var m = RowMapping.Analyze(Capture(["Ann Lee", "Bob Ray"], ["Ann Lee", "Bob Ray"], ["\u2605Ann Lee", "Bob Ray"]), new Labels());
+        Assert.Equal(2, m.RowsAtSameProxyIndex);
+        Assert.Empty(m.Mismatches);
+    }
+
+    [Fact]
+    public void NameBuffersAreComparedBySlot()
+    {
+        var m = RowMapping.Analyze(Capture(["A", "B"], ["A", "B"], ["B", "A"], ["\u2666A", "B", ""]), new Labels());
+        Assert.Equal(2, m.NameBuffersFilled);
+        Assert.Equal(2, m.NameBuffersAtProxySlot);
+        Assert.Equal(0, m.NameBuffersAtRowSlot);
     }
 
     [Fact]
@@ -164,6 +181,7 @@ public class ReportTests
         labels.Remember(3, "Bob");
         Assert.Equal("F002", labels.ForName("Bob"));
         Assert.Equal("?", labels.ForName("Nobody"));
+        Assert.Equal("F002", labels.ForName("\u2663Bob"));
     }
 
     [Fact]

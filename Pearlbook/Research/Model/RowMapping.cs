@@ -11,6 +11,9 @@ internal sealed record RowMappingResult(
     int RowsAtSameProxyIndex,
     int RowsMatchingIndexData,
     bool IndexDataInProxyOrder,
+    int NameBuffersFilled,
+    int NameBuffersAtProxySlot,
+    int NameBuffersAtRowSlot,
     IReadOnlyList<string> Mismatches);
 
 /// <summary>
@@ -23,13 +26,13 @@ internal static class RowMapping
     {
         var byName = new Dictionary<string, FriendSnapshot>();
         foreach (var f in capture.Friends)
-            if (f.Name.Length > 0) byName.TryAdd(f.Name, f);
+            if (f.Name.Length > 0) byName.TryAdd(FriendNames.Clean(f.Name), f);
 
         int matched = 0, sameIndex = 0, matchesIndexData = 0;
         var mismatches = new List<string>();
         foreach (var row in capture.Rows)
         {
-            if (!byName.TryGetValue(row.Name, out var friend))
+            if (!byName.TryGetValue(FriendNames.Clean(row.Name), out var friend))
             {
                 if (mismatches.Count < maxMismatches) mismatches.Add($"row {row.Row}: name not in proxy entries");
                 continue;
@@ -50,7 +53,19 @@ internal static class RowMapping
         var indexInProxyOrder = n > 0 && Enumerable.Range(0, n)
             .All(i => capture.Indexes[i].ContentId == capture.Friends[i].ContentId);
 
+        // Which order do the proxy's name buffers follow? Compared by slot, never printed (they are friends' names).
+        int filled = 0, atProxySlot = 0, atRowSlot = 0;
+        for (var i = 0; i < capture.NameBuffers.Count; i++)
+        {
+            var buffer = FriendNames.Clean(capture.NameBuffers[i]);
+            if (buffer.Length == 0) continue;
+            filled++;
+            if (i < capture.Friends.Count && buffer == FriendNames.Clean(capture.Friends[i].Name)) atProxySlot++;
+            if (i < capture.Rows.Count && buffer == FriendNames.Clean(capture.Rows[i].Name)) atRowSlot++;
+        }
+
         return new RowMappingResult(capture.Rows.Count, capture.Friends.Count, capture.Indexes.Count, matched,
-                                    sameIndex, matchesIndexData, indexInProxyOrder, mismatches);
+                                    sameIndex, matchesIndexData, indexInProxyOrder, filled, atProxySlot, atRowSlot,
+                                    mismatches);
     }
 }

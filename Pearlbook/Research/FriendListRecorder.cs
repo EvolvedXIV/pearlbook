@@ -364,7 +364,6 @@ internal sealed unsafe class FriendListRecorder : IDisposable
             }
 
             if (moved > 0) Data.Log(now, EventKind.Friend, $"{moved} entries changed position in the proxy");
-            if (Data.GroupNames.Count == 0 && friends.Count > 0) Data.GroupNames = ReadNameBuffers(proxy);
             CurrentFriends = friends;
         }
 
@@ -443,7 +442,8 @@ internal sealed unsafe class FriendListRecorder : IDisposable
         var capture = new RowCapture(NowMs, reason, ReadFriends(proxy), ReadIndexes(proxy), ReadRows(),
                                      (int)proxy->SortGroup, (int)proxy->FilterGroup,
                                      agent == null ? -1 : agent->SelectedIndex,
-                                     list == null ? -1 : list->SelectedItemIndex);
+                                     list == null ? -1 : list->SelectedItemIndex,
+                                     ReadNameBuffers(proxy));
         lock (Data)
         {
             foreach (var f in capture.Friends) Data.Labels.Remember(f.ContentId, f.Name);
