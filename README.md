@@ -4,7 +4,8 @@ A faster friend list for FINAL FANTASY XIV, with extra capabilities. Pearlbook i
 plugin that keeps the game's own Friend List window, opened the usual way, and makes it load instantly, sort like a
 table, remember groups and find the right person for a job.
 
-> **Status: planning.** Nothing is installable yet. The plan is in [docs/PLAN.md](docs/PLAN.md).
+> **Status: Phase 0 research build.** It changes nothing in the game yet: it records how the vanilla Friend List
+> loads, so the features are built on what the game really does. The plan is in [docs/PLAN.md](docs/PLAN.md).
 
 ## Why
 
@@ -38,8 +39,8 @@ keep working. Keyboard comes first; full controller support follows later.
   faster or in parallel; it hides the wait with the cache instead.
 - **The cache can be out of date for a moment.** A cached friend shows their last known status, marked as not yet
   confirmed, until the game's refresh reaches them.
-- **The server's friend list has no job levels.** It gives each friend's current job only. Levels for every job come
-  from what Pearlbook sees while you play. Lodestone is only read for one friend at a time, when you ask, and only
+- **The friend list only knows each friend's current job and its level.** Levels for their other jobs come from what
+  Pearlbook sees while you play (the friend list, your party, people nearby). Lodestone is only read for one friend at a time, when you ask, and only
   if the game can't tell us. Pearlbook never reads Lodestone for the whole list.
 - **The 200-friend cap and the missing "last online" time are server limits.** Pearlbook can't change those, but it
   records when *it* last saw each friend online.
